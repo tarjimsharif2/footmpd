@@ -15,27 +15,25 @@ async function isWorkingLink(
   url: string,
 ): Promise<boolean> {
   const isIframe = url.includes("iframe") || url.includes(".html");
+  if (isIframe) return true; // skip fast
+
   try {
     const res = await axios.get(url, {
       headers: { Origin: "https://footfytv.live" },
-      timeout: 5000,
+      timeout: 3000,
       httpsAgent,
-      maxRedirects: 3,
+      maxRedirects: 2,
       responseType: "stream",
     });
-    res.data.destroy();
+    res.data.destroy(); // stop downloading body
 
-    if (isIframe) return true;
     const hasCors = !!res.headers["access-control-allow-origin"] || !!res.headers["access-control-expose-headers"];
     return hasCors;
   } catch (e: any) {
     if (e.response) {
       if (e.response.status === 404) return false;
-      if (isIframe) return true;
-      const hasCors = !!e.response.headers["access-control-allow-origin"];
-      return hasCors;
+      return !!e.response.headers["access-control-allow-origin"];
     }
-    // Network timeout/reset or no CORS response -> drop the link since it won't play
     return false;
   }
 }
@@ -202,7 +200,32 @@ export const runScraper = async () => {
           corsOk: true, // We assume it's true as we removed cross/proxy logic
         };
 
-        servers.push(serverData);
+        // Add to promise queue to check if link is working
+        checkPromises.push(
+          isWorkingLink(streamUrl).then((isWorking) => {
+            if (isWorking) {
+              // If it's working, clear any previous failure
+              delete failedLinksCache[streamUrl];
+              knownWorkingLinks.add(streamUrl);
+              servers.push(serverData);
+            } else {
+              // It's not working. Check if it was previously working.
+              if (knownWorkingLinks.has(streamUrl)) {
+                if (!failedLinksCache[streamUrl]) {
+                  failedLinksCache[streamUrl] = Date.now();
+                }
+                // If it hasn't been 5 minutes since the first failure, keep it.
+                if (Date.now() - failedLinksCache[streamUrl] < 5 * 60 * 1000) {
+                  servers.push(serverData);
+                } else {
+                  // After 5 minutes, drop it completely
+                  knownWorkingLinks.delete(streamUrl);
+                  delete failedLinksCache[streamUrl];
+                }
+              }
+            }
+          })
+        );
       }
 
       parsedMatches.push({
@@ -228,11 +251,8 @@ export const runScraper = async () => {
       });
     }
 
-    // Wait for all link checks to complete in batches
-    const batchSize = 10;
-    for (let i = 0; i < checkPromises.length; i += batchSize) {
-      await Promise.all(checkPromises.slice(i, i + batchSize));
-    }
+    // Wait for all link checks to complete concurrently to avoid Vercel timeout
+    await Promise.all(checkPromises);
 
     // Filter out matches that end up with 0 working servers, optionally
     // Let's keep them if they are upcoming so people know they exist
@@ -269,8 +289,12 @@ export const getMatches = async (): Promise<{
       console.error("Error running scraper:", e);
     }
   } else if (needsRefresh() && !activeScrapePromise) {
-    // Background refresh for subsequent requests
-    runScraper().catch((e) => console.error("Error in background scraper:", e));
+    // Await refresh to prevent Vercel suspending the process and causing fetch timeouts
+    try {
+      await runScraper();
+    } catch (e: any) {
+      console.error("Error running scraper:", e);
+    }
   } else if (scrapedMatches.length === 0 && activeScrapePromise) {
     // Wait for the active initial scrape
     try {
