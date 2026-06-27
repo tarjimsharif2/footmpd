@@ -1,0 +1,26 @@
+
+<!DOCTYPE html>
+<html>
+<body>
+<video id="video" width="640" controls autoplay></video>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mux.js/7.0.3/mux.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.3.5/shaka-player.ui.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.3.5/controls.css">
+<script>
+async function run() {
+    shaka.polyfill.installAll();
+    let video = document.getElementById('video');
+    let player = new shaka.Player(video);
+    player.addEventListener('error', e => console.error(e.detail.code));
+    
+    try {
+        await player.load('https://footfy.my/wl/proxy.php?id=984&stream=3', null, 'application/vnd.apple.mpegurl');
+        console.log('LOADED');
+    } catch(e) {
+        console.error('ERROR', e.code);
+    }
+}
+run();
+</script>
+</body>
+</html>

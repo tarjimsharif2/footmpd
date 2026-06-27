@@ -1,0 +1,10 @@
+<IfModule mod_rewrite.c>
+  DirectoryIndex index.php index.html
+  RewriteEngine On
+
+  # API routes
+  RewriteRule ^api/proxy$ proxy.php [L,QSA]
+  RewriteRule ^api/matches$ api.php [L,QSA]
+  RewriteRule ^api/match\.json$ api.php [L,QSA]
+  RewriteRule ^api/scrape$ api.php?action=scrape [L,QSA]
+</IfModule>

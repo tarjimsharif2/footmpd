@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html>
+<body>
+<video id="video" width="640" controls></video>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.3.4/shaka-player.compiled.debug.js"></script>
+<script>
+async function run() {
+    shaka.polyfill.installAll();
+    let player = new shaka.Player(document.getElementById('video'));
+    let proxyBase = '/api/proxy?url=';
+    player.getNetworkingEngine().registerRequestFilter((type, request) => {
+        if (!request.uris || request.uris.length === 0) return;
+        request.uris = request.uris.map(originalUri => proxyBase + encodeURIComponent(originalUri));
+    });
+    player.getNetworkingEngine().registerResponseFilter((type, response) => {
+        if (response.uri) {
+            const match = response.uri.match(/(?:proxy\.php\?url=|api\/proxy\?url=)(.*)$/);
+            if (match && match[1]) {
+                response.uri = decodeURIComponent(match[1]);
+            }
+        }
+    });
+    
+    player.configure({
+        drm: {
+            clearKeys: { '14eeabf30c14b7fbf3008c03099ce011': '17d2ac8dbc5429bd70af3433aa12158d' }
+        }
+    });
+
+    try {
+        await player.load('https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/w0rehjjrwe/out/v1/69a2a7041395406b970598f61680e7cf/cenc.mpd');
+        console.log('LOADED');
+    } catch(e) {
+        console.error('ERROR', e.code);
+    }
+}
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<IfModule mod_rewrite.c>
+  DirectoryIndex index.html index.php
+  RewriteEngine On
+  RewriteBase /
+
+  # API routes
+  RewriteRule ^api/proxy$ proxy.php [L,QSA]
+  RewriteRule ^api/matches$ api.php [L,QSA]
+  RewriteRule ^api/match\.json$ api.php [L,QSA]
+  RewriteRule ^api/scrape$ api.php?action=scrape [L,QSA]
+
+  # SPA fallback
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
