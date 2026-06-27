@@ -1,5 +1,6 @@
 import axios from "axios";
 import https from "https";
+import crypto from "crypto";
 import type { Match, ServerLink } from "../src/types";
 
 let scrapedMatches: Match[] = [];
@@ -30,8 +31,7 @@ async function isWorkingLink(
     const hasCors = !!res.headers["access-control-allow-origin"] || !!res.headers["access-control-expose-headers"];
     return hasCors;
   } catch (e: any) {
-    if (e.response) {
-      if (e.response.status === 404) return false;
+    if (e.response && e.response.status >= 200 && e.response.status < 400) {
       return !!e.response.headers["access-control-allow-origin"];
     }
     return false;
@@ -189,9 +189,10 @@ export const runScraper = async () => {
           continue;
         }
 
+        const srvTitle = srv.title || "Server " + (sIdx + 1);
         const serverData = {
-          id: "stream-" + sIdx,
-          name: srv.title || "Server " + (sIdx + 1),
+          id: crypto.createHash('md5').update(streamUrl + srvTitle).digest('hex').substring(0, 8),
+          name: srvTitle,
           url: streamUrl,
           headers: {}, // Strip headers
           drm: drm,

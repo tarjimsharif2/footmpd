@@ -225,7 +225,7 @@ function checkWorkingLinks($servers) {
         $isWorking = false;
         if ($isIframe) {
             $isWorking = true;
-        } else if ($httpCode !== 404 && $httpCode !== 0 && $hasCORS) {
+        } else if ($httpCode >= 200 && $httpCode < 400 && $hasCORS) {
             $isWorking = true;
         }
 
@@ -381,7 +381,7 @@ function fetchMatches(&$errorMsg = null) {
                     }
                     
                     $servers[] = [
-                        'id' => 'stream-' . $sIdx,
+                        'id' => substr(md5($streamUrl . $srvTitle), 0, 8),
                         'name' => $srvTitle,
                         'url' => $streamUrl,
                         'headers' => $headers,

@@ -126,7 +126,6 @@ export default function App() {
      const matchId = searchParams.get('match') || '';
      const serverId = searchParams.get('server');
      let finalServerSlug = serverId || '';
-     if (serverId && !isNaN(Number(serverId))) finalServerSlug = 'stream-' + serverId;
      return <ServerStreamPage data={data} loading={loading} injectedMatchSlug={matchId} injectedServerSlug={finalServerSlug} />;
   }
 

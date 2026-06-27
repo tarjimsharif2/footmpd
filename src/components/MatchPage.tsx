@@ -175,7 +175,7 @@ export default function MatchPage({
 
                   return (
                     <a
-                      href={`player.php?match=${matchSlug}&server=${server.id.replace("stream-", "")}`}
+                      href={`player.php?match=${matchSlug}&server=${server.id}`}
                       key={server.id}
                       className="flex items-center justify-between p-4 rounded-xl border-2 text-left transition-all relative overflow-hidden bg-[#151923] border-white/5 hover:bg-[#1a1f2b] hover:border-purple-600/80"
                     >
