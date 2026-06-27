@@ -57,14 +57,12 @@ export default async function handler(req: any, res: any) {
                          // already base64 in scraper
                     }
                 }
-
-                const serverId = reactServerSlugs[server.id] || `server-${index + 1}`;
                 
                 // Add uniqueness to ID if there are multiple servers
                 const matchId = index === 0 ? `${reactMatchSlug}.html` : `${reactMatchSlug}_${index}.html`;
                 const suffix = match.servers.length > 1 ? ` --- S${index + 1}` : '';
 
-                const playerUrl = `${baseUrl}/player.php?match=${reactMatchSlug}&server=${serverId}`;
+                const playerUrl = `${baseUrl}/player.php?match=${reactMatchSlug}&server=${server.id}`;
                 formattedMatches.push({
                     id: matchId,
                     name: `${match.homeTeam} vs ${match.awayTeam}${suffix}`,

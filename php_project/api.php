@@ -544,7 +544,6 @@ if ($isMatchJson) {
         foreach ($workingServers as $index => $server) {
             $streamUrl = !empty($server['streamUrl']) ? $server['streamUrl'] : (!empty($server['url']) ? $server['url'] : '');
             
-            $serverId = isset($server['id']) && isset($reactServerSlugs[$server['id']]) ? $reactServerSlugs[$server['id']] : "server-" . ($index + 1);
             $matchId = $index === 0 ? "{$reactMatchSlug}.html" : "{$reactMatchSlug}_{$index}.html";
             $suffix = count($match['servers']) > 1 ? " --- S" . ($index + 1) : "";
             
@@ -556,7 +555,7 @@ if ($isMatchJson) {
                 }
             }
             
-            $playerUrl = "{$baseUrl}/player.php?match={$reactMatchSlug}&server={$serverId}";
+            $playerUrl = "{$baseUrl}/player.php?match={$reactMatchSlug}&server={$server['id']}";
             $formattedMatches[] = [
                 'id' => $matchId,
                 'name' => $match['homeTeam'] . ' vs ' . $match['awayTeam'] . $suffix,
