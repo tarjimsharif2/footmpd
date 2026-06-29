@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Match, ServerLink } from '../types';
 import { ShakaPlayer } from './ShakaPlayer';
@@ -10,6 +10,27 @@ export default function ServerStreamPage({ data, loading, injectedMatchSlug, inj
   const serverSlug = injectedServerSlug || paramServerSlug;
   const [resolvedConfig, setResolvedConfig] = useState<{url: string, drm: any, headers?: Record<string, string>} | null>(null);
   const [resolving, setResolving] = useState(false);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  // Rutube player postMessage listener to unmute after autoplay
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      try {
+        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        if (data && data.type === 'player:changeState' && data.data && data.data.state === 'playing') {
+           // When playing starts, unmute the player
+           if (iframeRef.current && iframeRef.current.contentWindow) {
+              iframeRef.current.contentWindow.postMessage(JSON.stringify({ type: 'player:unMute', data: {} }), '*');
+           }
+        }
+      } catch (e) {
+        // Ignore JSON parse errors from other cross-origin messages
+      }
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
 
   // Use layout effect for fullscreen logic...
   useEffect(() => {
@@ -68,6 +89,7 @@ export default function ServerStreamPage({ data, loading, injectedMatchSlug, inj
   let initialUrl = activeServer ? (activeServer.link || activeServer.url || activeServer.externalUrl || activeServer.streamUrl || '') : '';
   
   useEffect(() => {
+    setIframeLoaded(false);
     // If the URL requires resolving (it's a footfy match page or explicitly passed as a resolve_config action)
     const needsResolve = initialUrl && (initialUrl.includes('action=resolve_config') || initialUrl.includes('match.php?id='));
     
@@ -164,9 +186,9 @@ export default function ServerStreamPage({ data, loading, injectedMatchSlug, inj
 
   // Intercept Rutube URLs to embed them as iframe and prevent proxy bandwidth exhaustion (Vercel limits)
   if (finalUrl.includes('rutube.ru')) {
-    const rutubeMatch = finalUrl.match(/(?:livestream|video)\/([a-zA-Z0-9_-]+)/);
+    const rutubeMatch = finalUrl.match(/(?:livestream|video|play\/embed)\/([a-zA-Z0-9_-]+)/);
     if (rutubeMatch && rutubeMatch[1]) {
-       finalUrl = `https://rutube.ru/play/embed/${rutubeMatch[1]}?autoplay=1`;
+       finalUrl = `https://rutube.ru/play/embed/${rutubeMatch[1]}?autoplay=1&muted=1`;
     }
   }
 
@@ -210,8 +232,9 @@ export default function ServerStreamPage({ data, loading, injectedMatchSlug, inj
          {isIframe ? (
             <>
                <iframe 
+                  ref={iframeRef}
                   src={finalUrl} 
-                  className="w-full h-full border-0 absolute inset-0" 
+                  className="w-full h-full border-0 absolute inset-0"
                   allow="autoplay; fullscreen; picture-in-picture" 
                   allowFullScreen
                   sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-presentation"
