@@ -99,12 +99,6 @@ export default function ServerStreamPage({ data, loading, injectedMatchSlug, inj
     }
     setResolving(true);
 
-    const apiUrl = import.meta.env.VITE_API_URL || '';
-    const isPhpBackend = window.location.pathname.includes('.php') || window.location.hostname.includes('photocard.fun');
-    const proxyPath = apiUrl ? `${apiUrl}/api.php?action=proxy&base64=1&url=` : `api.php?action=proxy&base64=1&url=`;
-    const nodeProxyPath = apiUrl ? `${apiUrl}/api/proxy?base64=1&url=` : `/api/proxy?base64=1&url=`;
-    const proxyBase = isPhpBackend ? proxyPath : nodeProxyPath;
-
     // Extract the actual target URL we need to scrape config from
     let targetUrlToResolve = initialUrl;
     let isBase64 = false;
@@ -118,14 +112,16 @@ export default function ServerStreamPage({ data, loading, injectedMatchSlug, inj
         }
     }
 
-    let proxyUrl = '';
+    let actualFetchUrl = targetUrlToResolve;
     if (isBase64) {
-        proxyUrl = proxyBase + encodeURIComponent(targetUrlToResolve);
-    } else {
-        proxyUrl = proxyBase + encodeURIComponent(btoa(unescape(encodeURIComponent(targetUrlToResolve))));
+        try {
+            actualFetchUrl = decodeURIComponent(escape(window.atob(targetUrlToResolve)));
+        } catch (e) {
+            actualFetchUrl = window.atob(targetUrlToResolve);
+        }
     }
 
-    fetch(proxyUrl)
+    fetch(actualFetchUrl)
       .then(res => res.text())
       .then(html => {
          const configRegex = /const config = ({.+?});/s;

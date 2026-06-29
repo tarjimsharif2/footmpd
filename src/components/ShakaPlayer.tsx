@@ -328,12 +328,13 @@ export const ShakaPlayer = ({
       let playerConfig: any = {
         streaming: {
           lowLatencyMode: true,
-          bufferingGoal: 4,
-          rebufferingGoal: 1,
-          bufferBehind: 5,
-          safeSeekOffset: 2,
+          inaccurateManifestTolerance: 0,
+          bufferingGoal: 2,
+          rebufferingGoal: 0.1,
+          bufferBehind: 2,
+          safeSeekOffset: 0.5,
           stallEnabled: true,
-          stallThreshold: 1,
+          stallThreshold: 0.5,
           stallSkip: 0.5,
           retryParameters: {
             timeout: 5000,

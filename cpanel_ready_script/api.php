@@ -73,54 +73,6 @@ if (isset($_GET['action']) && $_GET['action'] === 'resolve') {
     exit;
 }
 
-if (isset($_GET['action']) && $_GET['action'] === 'proxy') {
-    if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-        header('Access-Control-Allow-Origin: *');
-        header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-        header('Access-Control-Allow-Headers: *');
-        exit;
-    }
-
-    $url = $_GET['url'] ?? '';
-    if (isset($_GET['base64'])) $url = base64_decode($url);
-    
-    if (!$url) {
-        http_response_code(400);
-        echo 'Missing url parameter';
-        exit;
-    }
-
-    $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-    
-    $headers = [
-        'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-    ];
-    if (isset($_GET['headers'])) {
-        $customHeaders = json_decode($_GET['headers'], true);
-        if ($customHeaders && is_array($customHeaders)) {
-            foreach ($customHeaders as $k => $v) {
-                $headers[] = "$k: $v";
-            }
-        }
-    }
-    curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-    
-    $response = curl_exec($ch);
-    $contentType = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
-    
-    if ($contentType) header("Content-Type: $contentType");
-    header('Access-Control-Allow-Origin: *');
-    header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-    header('Access-Control-Allow-Headers: *');
-    
-    echo $response;
-    curl_close($ch);
-    exit;
-}
-
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 

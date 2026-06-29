@@ -5,7 +5,6 @@ import cron from 'node-cron';
 // Import our serverless handlers for local dev
 import matchesHandler from './api/matches';
 import matchJsonHandler from './api/match.json';
-import proxyHandler from './api/proxy';
 import scrapeHandler from './api/scrape';
 import { runScraper } from './api/_scraper';
 
@@ -16,8 +15,6 @@ const PORT = Number(process.env.PORT) || 3000;
 app.use(express.json());
 
 // Wire up the Vercel-like handlers to Express
-app.all('/api/proxy', (req, res) => proxyHandler(req, res));
-app.all('/proxy.php', (req, res) => proxyHandler(req, res));
 app.get('/api/matches', (req, res) => matchesHandler(req, res));
 app.get('/api.php', (req, res) => {
     if (req.query.action === 'scrape') {
