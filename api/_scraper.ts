@@ -178,10 +178,10 @@ export const runScraper = async () => {
           }
         }
 
-        // Skip servers that require headers, as per user request
-        if (headers && Object.keys(headers).length > 0) {
-          continue;
-        }
+        // Allow servers even if they have headers, we just strip them later as requested
+        // if (headers && Object.keys(headers).length > 0) {
+        //  continue;
+        // }
 
         // Exclude Sony Liv links
         const titleLower = (srv.title || "").toLowerCase();
