@@ -5,6 +5,10 @@
       "destination": "/api/match.json"
     },
     {
+      "source": "/api.php",
+      "destination": "/api/api-php"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },
