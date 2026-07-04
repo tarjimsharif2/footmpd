@@ -205,32 +205,8 @@ export const runScraper = async () => {
           corsOk: true, // We assume it's true as we removed cross/proxy logic
         };
 
-        // Add to promise queue to check if link is working
-        checkPromises.push(
-          isWorkingLink(streamUrl).then((isWorking) => {
-            if (isWorking) {
-              // If it's working, clear any previous failure
-              delete failedLinksCache[streamUrl];
-              knownWorkingLinks.add(streamUrl);
-              servers.push(serverData);
-            } else {
-              // It's not working. Check if it was previously working.
-              if (knownWorkingLinks.has(streamUrl)) {
-                if (!failedLinksCache[streamUrl]) {
-                  failedLinksCache[streamUrl] = Date.now();
-                }
-                // If it hasn't been 5 minutes since the first failure, keep it.
-                if (Date.now() - failedLinksCache[streamUrl] < 5 * 60 * 1000) {
-                  servers.push(serverData);
-                } else {
-                  // After 5 minutes, drop it completely
-                  knownWorkingLinks.delete(streamUrl);
-                  delete failedLinksCache[streamUrl];
-                }
-              }
-            }
-          })
-        );
+        // Assume all servers work for now, per user request
+        servers.push(serverData);
       }
 
       parsedMatches.push({
