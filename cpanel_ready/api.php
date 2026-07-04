@@ -188,7 +188,6 @@ function checkWorkingLinks($servers) {
                 $newKnownWorkingLinks[] = $url;
             }
             $srv['corsOk'] = true;
-            $srv['headers'] = [];
             $workingServers[] = $srv;
         } else {
             if (in_array($url, $newKnownWorkingLinks)) {
@@ -198,7 +197,6 @@ function checkWorkingLinks($servers) {
                 // If it hasn't been 5 minutes (300 seconds) since first failure, keep it
                 if (time() - $newFailedLinks[$url] < 300) {
                     $srv['corsOk'] = true; // Assume true since it was working before
-                    $srv['headers'] = [];
                     $workingServers[] = $srv;
                 } else {
                     // Remove from known working links

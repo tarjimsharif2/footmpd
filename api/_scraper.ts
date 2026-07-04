@@ -198,11 +198,11 @@ export const runScraper = async () => {
           id: crypto.createHash('md5').update(streamUrl + srvTitle).digest('hex').substring(0, 8),
           name: srvTitle,
           url: streamUrl,
-          headers: {}, // Strip headers
+          headers: headers,
           drm: drm,
           drmKey: drmKey,
           externalUrl: streamUrl,
-          corsOk: true, // We assume it's true as we removed cross/proxy logic
+          corsOk: true,
         };
 
         // Assume all servers work for now, per user request

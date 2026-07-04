@@ -123,7 +123,6 @@ function checkWorkingLinks($servers) {
     $workingServers = [];
     foreach ($servers as $srv) {
         $srv['corsOk'] = true;
-        $srv['headers'] = [];
         $workingServers[] = $srv;
     }
     return $workingServers;
