@@ -28,6 +28,7 @@ export default function App() {
 
   const fetchMatches = async (silent = false) => {
     try {
+      // @ts-ignore
       const apiUrl = import.meta.env.VITE_API_URL || '';
       // Default to the Node API in dev, but use api.php in cPanel environment
       let endpoint = `${apiUrl}/api/matches`;
@@ -98,6 +99,7 @@ export default function App() {
   const handleManualScrape = async () => {
     setLoading(true);
     try {
+      // @ts-ignore
       const apiUrl = import.meta.env.VITE_API_URL || '';
       let scrapeEndpoint = `${apiUrl}/api/scrape`;
       

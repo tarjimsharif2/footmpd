@@ -151,6 +151,7 @@ function checkWorkingLinks($servers) {
         $headers = [];
         $headers[] = "Origin: https://footfytv.live"; // Send origin to test CORS
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
         
         curl_multi_add_handle($mh, $ch);
         $curl_handles[$idx] = $ch;
@@ -177,7 +178,8 @@ function checkWorkingLinks($servers) {
         $isWorking = false;
         if ($isIframe) {
             $isWorking = true;
-        } else if ($httpCode >= 200 && $httpCode < 400 && $hasCORS) {
+        } else if ($httpCode >= 200 && $httpCode < 400) {
+            // Be more lenient: if it responds 2xx we assume it works
             $isWorking = true;
         }
 

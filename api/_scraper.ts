@@ -20,19 +20,23 @@ async function isWorkingLink(
 
   try {
     const res = await axios.get(url, {
-      headers: { Origin: "https://footfytv.live" },
-      timeout: 3000,
+      headers: { 
+        "Origin": "https://footfytv.live",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+      },
+      timeout: 5000,
       httpsAgent,
       maxRedirects: 2,
       responseType: "stream",
     });
     res.data.destroy(); // stop downloading body
 
-    const hasCors = !!res.headers["access-control-allow-origin"] || !!res.headers["access-control-expose-headers"];
-    return hasCors;
+    // Some servers return 200 but don't strictly send CORS headers on the playlist
+    // If it's a 200 OK and it's a media stream, we'll assume it might work.
+    return res.status >= 200 && res.status < 400;
   } catch (e: any) {
     if (e.response && e.response.status >= 200 && e.response.status < 400) {
-      return !!e.response.headers["access-control-allow-origin"];
+      return true;
     }
     return false;
   }

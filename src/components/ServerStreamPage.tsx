@@ -180,6 +180,10 @@ export default function ServerStreamPage({ data, loading, injectedMatchSlug, inj
       finalUrl = (resolvedConfig.url || '').trim();
   }
 
+  if (finalUrl.startsWith('//')) {
+      finalUrl = 'https:' + finalUrl;
+  }
+
   // Intercept Rutube URLs to embed them as iframe and prevent proxy bandwidth exhaustion (Vercel limits)
   if (finalUrl.includes('rutube.ru')) {
     const rutubeMatch = finalUrl.match(/(?:livestream|video|play\/embed)\/([a-zA-Z0-9_-]+)/);
@@ -220,6 +224,14 @@ export default function ServerStreamPage({ data, loading, injectedMatchSlug, inj
       for (const [k, v] of Object.entries(resolvedConfig.headers)) {
           combinedHeaders[k.toLowerCase()] = v as string;
       }
+  }
+
+  if (!finalUrl) {
+      return (
+          <div className="min-h-screen bg-black text-white flex items-center justify-center">
+              Invalid or empty stream URL
+          </div>
+      );
   }
 
   return (

@@ -386,6 +386,9 @@ export const ShakaPlayer = ({
           } else if (code === 1002) {
             errorMsg =
               "Network connection failed. The stream might be blocked by CORS or adblockers.";
+          } else if (code === 1003) {
+            errorMsg =
+              "Unsupported URL format or scheme.";
           } else if (code === 6012) {
             errorMsg =
               "DRM License request failed. The stream key might be expired.";
@@ -396,14 +399,16 @@ export const ShakaPlayer = ({
             errorMsg = `Stream playback error (Code: ${code})`;
           }
 
-          if (
-            (code === 6012 || code === 1001 || code === 1002) &&
-            event.detail.data &&
-            event.detail.data.length >= 2
-          ) {
-            errorMsg += `\nHTTP ${event.detail.data[1]}`;
-            logData.url = event.detail.data[0];
-            logData.status = event.detail.data[1];
+          if (event.detail.data && event.detail.data.length > 0) {
+             if (typeof event.detail.data[0] === 'string') {
+                 logData.url = event.detail.data[0];
+             }
+             if (event.detail.data.length >= 2 && typeof event.detail.data[1] === 'number') {
+                 logData.status = event.detail.data[1].toString();
+                 if (code === 6012 || code === 1001 || code === 1002) {
+                     errorMsg += `\nHTTP ${logData.status}`;
+                 }
+             }
           }
           
           console.error(`Shaka Error details: URL=${logData.url}, Status=${logData.status}, Code=${code}`);
@@ -424,6 +429,7 @@ export const ShakaPlayer = ({
         }
 
         // Log to backend so we can debug
+        // @ts-ignore
         const apiUrl = import.meta.env.VITE_API_URL || '';
         fetch(`${apiUrl}/api/log`, {
           method: "POST",
