@@ -15,5 +15,5 @@ const checkUrl = (url) => {
 checkUrl('https://footfy.my/api/matches');
 checkUrl('https://api.footfy.my/api/matches');
 checkUrl('https://admin.footfy.my/api/matches');
-checkUrl('https://backend.footfytv.live/api/matches');
+checkUrl('https://backend.footfytv.pro/api/matches');
 checkUrl('https://b.footfy.my/api/matches');

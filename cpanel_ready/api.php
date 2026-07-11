@@ -9,7 +9,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'resolve_config') {
         curl_setopt($ch, CURLOPT_TIMEOUT, 8);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            'Referer: https://footfytv.live/'
+            'Referer: https://footfytv.pro/'
         ]);
         $html = curl_exec($ch);
         curl_close($ch);
@@ -53,7 +53,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'resolve') {
         curl_setopt($ch, CURLOPT_TIMEOUT, 8);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            'Referer: https://footfytv.live/'
+            'Referer: https://footfytv.pro/'
         ]);
         $html = curl_exec($ch);
         curl_close($ch);
@@ -120,104 +120,16 @@ function getServerSlugs($servers) {
 function checkWorkingLinks($servers) {
     if (empty($servers)) return [];
     
-    $failedLinksFile = __DIR__ . '/failed_links.json';
-    $failedLinks = file_exists($failedLinksFile) ? json_decode(file_get_contents($failedLinksFile), true) : [];
-    if (!is_array($failedLinks)) $failedLinks = [];
-    $newFailedLinks = $failedLinks; // Keep track of current state
-
-    $knownWorkingLinksFile = __DIR__ . '/known_working_links.json';
-    $knownWorkingLinks = file_exists($knownWorkingLinksFile) ? json_decode(file_get_contents($knownWorkingLinksFile), true) : [];
-    if (!is_array($knownWorkingLinks)) $knownWorkingLinks = [];
-    $newKnownWorkingLinks = $knownWorkingLinks;
-
-    $serversToCheck = [];
-    foreach ($servers as $srv) {
-        $serversToCheck[] = $srv;
-    }
-
-    $mh = curl_multi_init();
-    $curl_handles = [];
-    
-    foreach ($serversToCheck as $idx => $srv) {
-        $ch = curl_init($srv['url']);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HEADER, true); // We need headers to check CORS
-        curl_setopt($ch, CURLOPT_NOBODY, true); // Don't download body
-        curl_setopt($ch, CURLOPT_TIMEOUT, 3); // Super fast timeout
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        curl_setopt($ch, CURLOPT_MAXREDIRS, 2);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        
-        $headers = [];
-        $headers[] = "Origin: https://footfytv.live"; // Send origin to test CORS
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        
-        curl_multi_add_handle($mh, $ch);
-        $curl_handles[$idx] = $ch;
-    }
-    
-    $running = null;
-    do {
-        curl_multi_exec($mh, $running);
-        curl_multi_select($mh);
-    } while ($running > 0);
-    
     $workingServers = [];
-    foreach ($serversToCheck as $idx => $srv) {
-        $ch = $curl_handles[$idx];
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $response = curl_multi_getcontent($ch);
-        
-        $headerSize = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-        $headersText = substr($response, 0, $headerSize);
-        $hasCORS = (stripos($headersText, 'access-control-allow-origin:') !== false) || (stripos($headersText, 'access-control-expose-headers:') !== false);
-        
-        $isIframe = (stripos($srv['url'], 'iframe') !== false || stripos($srv['url'], '.html') !== false);
-        
-        $isWorking = false;
-        if ($isIframe) {
-            $isWorking = true;
-        } else if ($httpCode >= 200 && $httpCode < 400 && $hasCORS) {
-            $isWorking = true;
-        }
-
-        $url = $srv['url'];
-        if ($isWorking) {
-            unset($newFailedLinks[$url]);
-            if (!in_array($url, $newKnownWorkingLinks)) {
-                $newKnownWorkingLinks[] = $url;
-            }
-            $srv['corsOk'] = true;
-            $workingServers[] = $srv;
-        } else {
-            if (in_array($url, $newKnownWorkingLinks)) {
-                if (!isset($newFailedLinks[$url])) {
-                    $newFailedLinks[$url] = time();
-                }
-                // If it hasn't been 5 minutes (300 seconds) since first failure, keep it
-                if (time() - $newFailedLinks[$url] < 300) {
-                    $srv['corsOk'] = true; // Assume true since it was working before
-                    $workingServers[] = $srv;
-                } else {
-                    // Remove from known working links
-                    $newKnownWorkingLinks = array_diff($newKnownWorkingLinks, [$url]);
-                    unset($newFailedLinks[$url]);
-                }
-            }
-        }
-        
-        curl_multi_remove_handle($mh, $ch);
-        curl_close($ch);
+    foreach ($servers as $srv) {
+        $srv['corsOk'] = true;
+        $workingServers[] = $srv;
     }
-    curl_multi_close($mh);
-    
-    file_put_contents($failedLinksFile, json_encode($newFailedLinks));
-    file_put_contents($knownWorkingLinksFile, json_encode(array_values($newKnownWorkingLinks)));
     return $workingServers;
 }
 
 function fetchMatches(&$errorMsg = null) {
-    $url = 'https://backend.footfytv.live/api/matches';
+    $url = 'https://backend.footfytv.pro/api/matches';
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_TIMEOUT, 30);
@@ -368,7 +280,7 @@ function fetchMatches(&$errorMsg = null) {
                     'awayTeam' => $awayTeam,
                     'homeLogo' => !empty($m['homeLogo']) ? $m['homeLogo'] : (!empty($m['teamAFlag']) ? $m['teamAFlag'] : ''),
                     'awayLogo' => !empty($m['awayLogo']) ? $m['awayLogo'] : (!empty($m['teamBFlag']) ? $m['teamBFlag'] : ''),
-                    'href' => 'https://footfytv.live/match/' . (isset($m['id']) ? $m['id'] : ''),
+                    'href' => 'https://footfytv.pro/match/' . (isset($m['id']) ? $m['id'] : ''),
                     'servers' => $workingServers
                 ];
             }

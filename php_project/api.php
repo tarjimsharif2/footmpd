@@ -9,7 +9,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'resolve_config') {
         curl_setopt($ch, CURLOPT_TIMEOUT, 8);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            'Referer: https://footfytv.live/'
+            'Referer: https://footfytv.pro/'
         ]);
         $html = curl_exec($ch);
         curl_close($ch);
@@ -53,7 +53,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'resolve') {
         curl_setopt($ch, CURLOPT_TIMEOUT, 8);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            'Referer: https://footfytv.live/'
+            'Referer: https://footfytv.pro/'
         ]);
         $html = curl_exec($ch);
         curl_close($ch);
@@ -129,7 +129,7 @@ function checkWorkingLinks($servers) {
 }
 
 function fetchMatches(&$errorMsg = null) {
-    $url = 'https://backend.footfytv.live/api/matches';
+    $url = 'https://backend.footfytv.pro/api/matches';
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_TIMEOUT, 30);
@@ -280,7 +280,7 @@ function fetchMatches(&$errorMsg = null) {
                     'awayTeam' => $awayTeam,
                     'homeLogo' => !empty($m['homeLogo']) ? $m['homeLogo'] : (!empty($m['teamAFlag']) ? $m['teamAFlag'] : ''),
                     'awayLogo' => !empty($m['awayLogo']) ? $m['awayLogo'] : (!empty($m['teamBFlag']) ? $m['teamBFlag'] : ''),
-                    'href' => 'https://footfytv.live/match/' . (isset($m['id']) ? $m['id'] : ''),
+                    'href' => 'https://footfytv.pro/match/' . (isset($m['id']) ? $m['id'] : ''),
                     'servers' => $workingServers
                 ];
             }

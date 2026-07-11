@@ -44,7 +44,7 @@ function getServerSlugs($servers) {
 }
 
 function fetchMatches() {
-    $url = 'https://backend.footfytv.live/api/matches';
+    $url = 'https://backend.footfytv.pro/api/matches';
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_TIMEOUT, 30);
@@ -153,7 +153,7 @@ function fetchMatches() {
                     'awayTeam' => $awayTeam,
                     'homeLogo' => !empty($m['homeLogo']) ? $m['homeLogo'] : (!empty($m['teamAFlag']) ? $m['teamAFlag'] : ''),
                     'awayLogo' => !empty($m['awayLogo']) ? $m['awayLogo'] : (!empty($m['teamBFlag']) ? $m['teamBFlag'] : ''),
-                    'href' => 'https://footfytv.live/match/' . (isset($m['id']) ? $m['id'] : ''),
+                    'href' => 'https://footfytv.pro/match/' . (isset($m['id']) ? $m['id'] : ''),
                     'servers' => $servers
                 ];
             }

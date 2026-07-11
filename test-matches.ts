@@ -2,7 +2,7 @@ import axios from 'axios';
 
 async function getMatches() {
     try {
-        const response = await axios.get('https://backend.footfytv.live/api/matches', {
+        const response = await axios.get('https://backend.footfytv.pro/api/matches', {
             headers: {
                 'x-footfy-key': '435JH345G345G345G34U5345434J5434535HG'
             }

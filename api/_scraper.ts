@@ -21,7 +21,7 @@ async function isWorkingLink(
   try {
     const res = await axios.get(url, {
       headers: { 
-        "Origin": "https://footfytv.live",
+        "Origin": "https://footfytv.pro",
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
       },
       timeout: 5000,
@@ -78,9 +78,9 @@ export const runScraper = async () => {
     let rawData: any = null;
 
     try {
-      console.log("Scraping from https://backend.footfytv.live/api/matches");
+      console.log("Scraping from https://backend.footfytv.pro/api/matches");
       const { data } = await axios.get(
-        "https://backend.footfytv.live/api/matches",
+        "https://backend.footfytv.pro/api/matches",
         {
           headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
@@ -227,7 +227,7 @@ export const runScraper = async () => {
         awayTeam: awayTeam,
         homeLogo: m.homeLogo || m.teamAFlag || "",
         awayLogo: m.awayLogo || m.teamBFlag || "",
-        href: "https://footfytv.live/match/" + m.id,
+        href: "https://footfytv.pro/match/" + m.id,
         servers: servers, // populated async
       });
     }
