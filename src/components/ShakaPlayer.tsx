@@ -37,7 +37,7 @@ function loadShakaLibrary(): Promise<any> {
     }
 
     const existingScript = document.querySelector<HTMLScriptElement>(
-      'script[data-shaka-player="true"]',
+      'script[data-shaka-script="true"]',
     );
     if (existingScript) {
       if (window.shaka?.Player && window.shaka?.ui?.Overlay) {
@@ -58,7 +58,7 @@ function loadShakaLibrary(): Promise<any> {
     const script = document.createElement("script");
     script.src = shakaUiScriptUrl;
     script.async = true;
-    script.dataset.shakaPlayer = "true";
+    script.dataset.shakaScript = "true";
     script.onload = () => {
       if (window.shaka?.Player && window.shaka?.ui?.Overlay) {
         resolve(window.shaka);
@@ -253,7 +253,7 @@ export const ShakaPlayer = ({
                    response.data = new TextEncoder().encode(filteredText);
                 }
              } catch (e) {
-                console.error("Filter DRM error:", e);
+                console.warn("Filter DRM error:", e);
              }
           }
         });
@@ -372,7 +372,7 @@ export const ShakaPlayer = ({
       player.configure(playerConfig);
 
       player.addEventListener("error", (event: any) => {
-        console.error("Shaka Player Error:", event.detail);
+        console.warn("Shaka Player Error:", event.detail);
 
         let errorMsg = "Stream playback error";
         let logData = { code: event.detail?.code, url: "", status: "" };
@@ -411,7 +411,7 @@ export const ShakaPlayer = ({
              }
           }
           
-          console.error(`Shaka Error details: URL=${logData.url}, Status=${logData.status}, Code=${code}`);
+          console.warn(`Shaka Error details: URL=${logData.url}, Status=${logData.status}, Code=${code}`);
 
           if (event.detail.data && event.detail.data.length > 0 && !logData.url) {
             let dataStr = "";
@@ -470,8 +470,11 @@ export const ShakaPlayer = ({
       console.log(`✅ Shaka loaded: ${title || src}`);
     } catch (err: any) {
       if (currentInitId !== initIdRef.current) return;
-      console.error("Shaka init error:", err, err?.stack || err?.message);
-      setError(err?.message || "Failed to load stream");
+      console.warn("Shaka init warning:", err, err?.stack || err?.message);
+      let errMsg = err?.message || "Failed to load stream";
+      if (errMsg.includes("1001")) errMsg = "Stream is currently offline or unreachable.";
+      if (errMsg.includes("1002")) errMsg = "Network connection failed. The stream might be blocked by CORS or adblockers.";
+      setError(errMsg);
       setIsLoading(false);
       if (onErrorFallbackRef.current) onErrorFallbackRef.current();
     }
@@ -576,7 +579,6 @@ export const ShakaPlayer = ({
       <div
         ref={containerRef}
         className="absolute inset-0 w-full h-full shaka-video-container"
-        data-shaka-player
       >
         <video
           ref={videoRef}

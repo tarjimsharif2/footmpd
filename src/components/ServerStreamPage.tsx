@@ -86,6 +86,20 @@ export default function ServerStreamPage({ data, loading, injectedMatchSlug, inj
     s.id.replace('stream-', '') === serverSlug.replace('stream-', '')
   );
 
+  const handleNextServer = () => {
+    if (!match || !activeServer) return;
+    const activeIndex = match.servers.findIndex((s: ServerLink) => s.id === activeServer.id);
+    if (activeIndex >= 0 && activeIndex < match.servers.length - 1) {
+      const nextServer = match.servers[activeIndex + 1];
+      const nextServerSlug = serverSlugs[nextServer.id] || nextServer.id;
+      if (window.location.pathname.includes('player.php')) {
+        window.location.href = `player.php?match=${matchSlug}&server=${nextServerSlug}`;
+      } else {
+        window.location.href = `/${matchSlug}/${nextServerSlug}`;
+      }
+    }
+  };
+
   let initialUrl = activeServer ? (activeServer.link || activeServer.url || activeServer.externalUrl || activeServer.streamUrl || '') : '';
   
   useEffect(() => {
@@ -262,6 +276,7 @@ export default function ServerStreamPage({ data, loading, injectedMatchSlug, inj
                title={activeServer.name}
                headers={combinedHeaders}
                drm={resolvedConfig?.drm ? resolvedConfig.drm : (activeServer.drm ? activeServer.drm : activeServer.drmKey)}
+               onErrorFallback={handleNextServer}
             />
          )}
       </div>
