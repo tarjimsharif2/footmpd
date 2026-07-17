@@ -84,7 +84,7 @@ export const runScraper = async () => {
         {
           headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-            "x-footfy-key": "435JH345G345G345G34U5345434J5434535HG",
+            "x-footfy-key": "435JH345G345G34U5345434J5434535HG",
           },
           timeout: 30000,
         },

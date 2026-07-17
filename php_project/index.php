@@ -5,8 +5,8 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vite + React + TS</title>
-    <script type="module" crossorigin src="./assets/index-Ckn1a6MT.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-kqMEIgf8.css">
+    <script type="module" crossorigin src="./assets/index-B45Kpzsx.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CiD3mHDt.css">
   </head>
   <body>
     <div id="root"></div>
