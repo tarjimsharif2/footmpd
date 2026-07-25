@@ -7,8 +7,7 @@ let scrapedMatches: Match[] = [];
 let lastScrapedTime: string | null = null;
 let lastScrapeError: string | null = null;
 let activeScrapePromise: Promise<void> | null = null;
-let failedLinksCache: Record<string, number> = {};
-let knownWorkingLinks: Set<string> = new Set();
+let linkStatusCache: Record<string, { status: boolean; timestamp: number }> = {};
 
 const httpsAgent = new https.Agent({ rejectUnauthorized: false });
 
@@ -17,6 +16,12 @@ async function isWorkingLink(
 ): Promise<boolean> {
   const isIframe = url.includes("iframe") || url.includes(".html");
   if (isIframe) return true; // skip fast
+
+  const now = Date.now();
+  const cached = linkStatusCache[url];
+  if (cached && now - cached.timestamp < 300000) { // 5 minutes cache
+    return cached.status;
+  }
 
   try {
     const res = await axios.get(url, {
@@ -33,12 +38,16 @@ async function isWorkingLink(
 
     // Some servers return 200 but don't strictly send CORS headers on the playlist
     // If it's a 200 OK and it's a media stream, we'll assume it might work.
-    return res.status >= 200 && res.status < 400;
+    const isWorking = res.status >= 200 && res.status < 400;
+    linkStatusCache[url] = { status: isWorking, timestamp: now };
+    return isWorking;
   } catch (e: any) {
+    let isWorking = false;
     if (e.response && e.response.status >= 200 && e.response.status < 400) {
-      return true;
+      isWorking = true;
     }
-    return false;
+    linkStatusCache[url] = { status: isWorking, timestamp: now };
+    return isWorking;
   }
 }
 
@@ -205,8 +214,13 @@ export const runScraper = async () => {
           corsOk: true,
         };
 
-        // Assume all servers work for now, per user request
-        servers.push(serverData);
+        checkPromises.push(
+          isWorkingLink(streamUrl).then((isWorking) => {
+            if (isWorking) {
+              servers.push(serverData);
+            }
+          })
+        );
       }
 
       parsedMatches.push({
