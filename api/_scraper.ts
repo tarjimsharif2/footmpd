@@ -13,6 +13,7 @@ const httpsAgent = new https.Agent({ rejectUnauthorized: false });
 
 async function isWorkingLink(
   url: string,
+  headers: Record<string, string> = {}
 ): Promise<boolean> {
   const isIframe = url.includes("iframe") || url.includes(".html");
   if (isIframe) return true; // skip fast
@@ -24,11 +25,13 @@ async function isWorkingLink(
   }
 
   try {
+    const reqHeaders = { 
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      ...headers
+    };
+    
     const res = await axios.get(url, {
-      headers: { 
-        "Origin": "https://footfytv.pro",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-      },
+      headers: reqHeaders,
       timeout: 5000,
       httpsAgent,
       maxRedirects: 2,
@@ -215,7 +218,7 @@ export const runScraper = async () => {
         };
 
         checkPromises.push(
-          isWorkingLink(streamUrl).then((isWorking) => {
+          isWorkingLink(streamUrl, headers).then((isWorking) => {
             if (isWorking) {
               servers.push(serverData);
             }
