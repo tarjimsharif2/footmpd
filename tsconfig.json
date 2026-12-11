@@ -23,5 +23,6 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
+  "include": ["src/**/*", "api/**/*", "local-server.ts", "vite.config.ts"],
   "exclude": ["cpanel_ready", "php_project", "dist", "node_modules", "cpanel_ready_script"]
 }

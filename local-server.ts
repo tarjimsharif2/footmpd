@@ -6,7 +6,7 @@ import cron from 'node-cron';
 import matchesHandler from './api/matches';
 import matchJsonHandler from './api/match.json';
 import scrapeHandler from './api/scrape';
-import { runScraper } from './api/_scraper';
+import { runScraper, resolveFootfyConfig } from './api/_scraper';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -16,9 +16,23 @@ app.use(express.json());
 
 // Wire up the Vercel-like handlers to Express
 app.get('/api/matches', (req, res) => matchesHandler(req, res));
-app.get('/api.php', (req, res) => {
-    if (req.query.action === 'scrape') {
+app.get('/api.php', async (req, res) => {
+    const action = req.query.action;
+    if (action === 'scrape') {
         return scrapeHandler(req, res);
+    }
+    if (action === 'resolve_config' || action === 'resolve') {
+        let targetUrl = typeof req.query.url === 'string' ? req.query.url : '';
+        if (req.query.base64 && targetUrl) {
+            try {
+                targetUrl = Buffer.from(targetUrl, 'base64').toString('utf-8');
+            } catch {}
+        }
+        const resolved = await resolveFootfyConfig(targetUrl);
+        if (action === 'resolve') {
+            return res.redirect(302, resolved.url || targetUrl);
+        }
+        return res.json(resolved);
     }
     return matchesHandler(req, res);
 });
